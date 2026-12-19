@@ -122,6 +122,11 @@ Mô hình GitOps được kết nối thông qua 2 Root Applications:
        repo: finsights-gitops-infra          repo: finsights-platform-deployment
        path: bootstrap/03-apps/addons        path: applications/
          - ingress-nginx                       - redis.yaml
+                                                - kafka.yaml (platform broker)
          - cert-manager                        - (các service tiếp theo)
          - headlamp
 ```
+
+### Kafka platform broker
+
+Kafka belongs to the platform messaging layer alongside RabbitMQ, so its chart, values and Argo CD Application are maintained in `finsights-platform-deployment` (`charts/kafka`, `values/kafka.yaml`, `applications/kafka.yaml`). The existing `root-platform-apps` Application already watches that `applications/` directory; no second Argo Application or duplicate chart is needed in this infrastructure repository. The current deployment is a single KRaft broker pinned to `finsights-prod-node-01`, exposed only as a cluster-internal Service. RabbitMQ is set to zero replicas during the transition; workloads still configured for RabbitMQ need a separate client migration before message processing resumes.
